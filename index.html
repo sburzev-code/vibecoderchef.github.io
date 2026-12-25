@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coder Chef — готовлю софт на вайбе</title>
+<meta name="description" content="Vibe Coder Chef — приложения, сделанные на кухне вайбкодинга: учёт остатков, контроль сушилки, Мелофон и LanTask.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Russo+One&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0714; --bg2:#150a26;
+    --pink:#ff2ec4; --magenta:#ff00aa; --purple:#a855f7;
+    --cyan:#2ee6ff; --blue:#3b82f6;
+    --text:#f4ecff; --muted:#b9a6d6;
+    --card:rgba(255,255,255,.04); --line:rgba(255,255,255,.10);
+    --glow-p:0 0 18px rgba(255,46,196,.55); --glow-c:0 0 18px rgba(46,230,255,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Rubik',system-ui,sans-serif; color:var(--text); line-height:1.6;
+    background:
+      radial-gradient(900px 600px at 8% -5%, rgba(255,46,196,.30), transparent 60%),
+      radial-gradient(900px 700px at 100% 100%, rgba(46,230,255,.28), transparent 60%),
+      radial-gradient(700px 500px at 90% 0%, rgba(168,85,247,.22), transparent 60%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    min-height:100vh; overflow-x:hidden;
+  }
+  /* synthwave grid overlay */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+    background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:46px 46px;
+    mask-image:radial-gradient(circle at 50% 30%, #000 30%, transparent 75%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{font-family:'Russo One',sans-serif;font-weight:400;letter-spacing:.5px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+      background:rgba(11,7,20,.55);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;max-width:1100px;margin:0 auto;flex-wrap:wrap}
+  .logo{font-family:'Permanent Marker',cursive;font-size:1.5rem;line-height:1;
+        color:#fff;text-shadow:0 0 6px var(--pink),0 0 16px var(--pink),0 0 2px #fff}
+  .logo span{color:var(--cyan);text-shadow:0 0 6px var(--cyan),0 0 16px var(--cyan)}
+  .nav-links{display:flex;gap:18px;align-items:center;font-weight:500;font-size:.95rem;color:var(--muted)}
+  .nav-links a:hover{color:#fff;text-shadow:var(--glow-p)}
+  .tiktok{padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:#fff;
+          background:linear-gradient(90deg,var(--pink),var(--purple));box-shadow:var(--glow-p)}
+  @media(max-width:680px){.nav-links a:not(.tiktok){display:none}}
+
+  /* HERO */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:70px 0 50px}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;
+         color:var(--cyan);border:1px solid rgba(46,230,255,.4);padding:6px 12px;border-radius:999px;
+         background:rgba(46,230,255,.08);margin-bottom:18px}
+  .hero h1{font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.05;text-transform:uppercase}
+  .hero h1 .neon{color:#fff;text-shadow:0 0 8px var(--pink),0 0 22px var(--pink),0 0 40px var(--magenta)}
+  .hero h1 .cy{color:#fff;text-shadow:0 0 8px var(--cyan),0 0 22px var(--cyan)}
+  .hero p{color:var(--muted);font-size:1.1rem;margin:18px 0 26px;max-width:520px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{font-weight:700;padding:13px 22px;border-radius:14px;cursor:pointer;border:0;font-size:1rem;transition:.2s;
+       display:inline-flex;align-items:center;gap:8px}
+  .btn-p{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;box-shadow:var(--glow-p)}
+  .btn-p:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(255,46,196,.8)}
+  .btn-o{background:transparent;color:var(--cyan);border:1.5px solid var(--cyan);box-shadow:inset 0 0 12px rgba(46,230,255,.15)}
+  .btn-o:hover{background:rgba(46,230,255,.12);box-shadow:var(--glow-c)}
+
+  /* chef visual */
+  .stage{position:relative;display:grid;place-items:center;min-height:340px}
+  .ring{width:min(320px,80vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:7rem;
+        background:radial-gradient(circle at 50% 40%,rgba(255,46,196,.25),rgba(46,230,255,.12));
+        border:2px solid transparent;
+        background-clip:padding-box;
+        box-shadow:0 0 0 2px rgba(255,46,196,.6),0 0 40px rgba(255,46,196,.5),0 0 80px rgba(46,230,255,.3),inset 0 0 40px rgba(0,0,0,.4);
+        animation:float 5s ease-in-out infinite}
+  .ring img{position:absolute;width:88%;height:88%;object-fit:cover;border-radius:50%}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .heart{position:absolute;width:18px;height:18px;color:var(--pink);animation:rise 6s linear infinite;opacity:.9}
+  .heart.c{color:var(--cyan)} .heart.p{color:var(--purple)}
+  @keyframes rise{0%{transform:translateY(20px) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-120px) scale(1.1);opacity:0}}
+
+  /* SECTION TITLE */
+  .sec{padding:60px 0}
+  .sec-head{text-align:center;margin-bottom:38px}
+  .sec-head .kicker{font-family:'JetBrains Mono',monospace;color:var(--cyan);letter-spacing:3px;font-size:.8rem;text-transform:uppercase}
+  .sec-head h2{font-size:clamp(1.8rem,5vw,2.6rem);text-transform:uppercase;margin-top:8px;
+               text-shadow:0 0 10px rgba(255,46,196,.5)}
+
+  /* APP CARDS */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.cta{justify-content:center}}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;
+        backdrop-filter:blur(8px);transition:.25s;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0;border-radius:20px;padding:1px;
+        background:linear-gradient(135deg,var(--pink),transparent 40%,transparent 60%,var(--cyan));
+        -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5}
+  .card:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 24px rgba(255,46,196,.25)}
+  .card .ico{font-size:2.4rem;margin-bottom:10px;filter:drop-shadow(0 0 10px rgba(255,46,196,.6))}
+  .card h3{font-size:1.3rem;margin-bottom:6px}
+  .card .tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
+  .card p{color:var(--muted);font-size:.95rem;margin:10px 0 16px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:4px 9px;border-radius:8px;
+        background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.35);color:#e6d4ff}
+  .card .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .mini{font-size:.85rem;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:#fff;transition:.2s}
+  .mini:hover{border-color:var(--pink);box-shadow:var(--glow-p)}
+  .mini.soon{opacity:.6;border-style:dashed}
+  .ribbon{position:absolute;top:14px;right:-34px;transform:rotate(45deg);font-family:'JetBrains Mono',monospace;
+          font-size:.65rem;padding:4px 40px;background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;box-shadow:var(--glow-p)}
+
+  /* MARQUEE */
+  .marq{border-block:1px solid var(--line);padding:14px 0;overflow:hidden;white-space:nowrap;
+        background:rgba(255,255,255,.02)}
+  .marq .track{display:inline-block;animation:scroll 28s linear infinite;font-family:'JetBrains Mono',monospace;
+        color:var(--muted);font-size:.95rem}
+  .marq .track b{color:var(--cyan);margin:0 18px}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ABOUT */
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+  @media(max-width:760px){.about{grid-template-columns:1fr}}
+  .about p{color:var(--muted);margin-bottom:14px}
+  .about strong{color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+  .stat .n{font-family:'Russo One';font-size:2rem;color:#fff;text-shadow:var(--glow-p)}
+  .stat .l{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:46px 0 30px;text-align:center}
+  .foot-logo{font-family:'Permanent Marker',cursive;font-size:2rem;color:#fff;text-shadow:0 0 10px var(--pink),0 0 24px var(--pink)}
+  .socials{display:flex;gap:14px;justify-content:center;margin:20px 0}
+  .socials a{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);
+             font-size:1.2rem;transition:.2s}
+  .socials a:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:var(--glow-c)}
+  .copy{color:var(--muted);font-size:.85rem;font-family:'JetBrains Mono',monospace}
+
+  /* reveal */
+  .js .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+  .js .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- pixel heart symbol -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="ph">
+ <rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/>
+ <rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/>
+ <rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/>
+</g></defs></svg>
+
+<nav>
+  <div class="nav-in">
+    <a href="#top" class="logo">VIBE CODER <span>CHEF</span></a>
+    <div class="nav-links">
+      <a href="#apps">🍽️ Меню</a>
+      <a href="#about">👨‍🍳 Обо мне</a>
+      <a href="#contact">📞 Связь</a>
+      <a class="tiktok" href="#" target="_blank">🎵 TikTok</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <span class="badge">🧑‍🍳 шеф-повар чистого вайба</span>
+      <h1>Готовлю <span class="neon">софт</span><br>на проде и <span class="cy">на вайбе</span></h1>
+      <p>Работаю оператором производственной линии, а после смены надеваю фартук и вайбкожу приложения, которые реально решают задачи. Без воды, с лопаткой и ИИ под боком.</p>
+      <div class="cta">
+        <a href="#apps" class="btn btn-p">🍽️ Смотреть меню</a>
+        <a href="#about" class="btn btn-o">👨‍🍳 Кто за плитой</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="ring">
+        🧑‍🍳
+        <!-- ↓↓↓ РАЗКОММЕНТИРУЙ и положи своё фото как chef.png рядом с index.html ↓↓↓ -->
+        <!-- <img src="chef.png" alt="Vibe Coder Chef" onerror="this.style.display='none'"> -->
+      </div>
+      <svg class="heart" style="left:8%;top:20%;animation-delay:0s"><use href="#ph"/></svg>
+      <svg class="heart c" style="right:6%;top:14%;animation-delay:1.4s"><use href="#ph"/></svg>
+      <svg class="heart p" style="left:18%;bottom:10%;animation-delay:2.6s"><use href="#ph"/></svg>
+      <svg class="heart" style="right:16%;bottom:18%;animation-delay:3.8s"><use href="#ph"/></svg>
+    </div>
+  </header>
+</div>
+
+<!-- MARQUEE -->
+<div class="marq"><div class="track">
+  <b>Kotlin</b>•<b>Jetpack Compose</b>•<b>Room</b>•<b>MPAndroidChart</b>•<b>Node.js</b>•<b>Express</b>•<b>PostgreSQL</b>•<b>Yandex Disk API</b>•<b>P2P</b>•<b>AI Vibe Coding</b>•
+  <b>Kotlin</b>•<b>Jetpack Compose</b>•<b>Room</b>•<b>MPAndroidChart</b>•<b>Node.js</b>•<b>Express</b>•<b>PostgreSQL</b>•<b>Yandex Disk API</b>•<b>P2P</b>•<b>AI Vibe Coding</b>•
+</div></div>
+
+<div class="wrap">
+  <!-- APPS -->
+  <section class="sec" id="apps">
+    <div class="sec-head reveal">
+      <div class="kicker">// signature dishes</div>
+      <h2>🍽️ Фирменные блюда</h2>
+    </div>
+    <div class="grid">
+
+      <!-- Учёт остатков -->
+      <article class="card reveal">
+        <div class="ribbon">RELEASED</div>
+        <div class="ico">📦</div>
+        <div class="tag">offline-first · production</div>
+        <h3>Учёт остатков</h3>
+        <p style="color:var(--cyan);font-size:.85rem;margin-bottom:10px;font-family:'JetBrains Mono',monospace">
+          для мастеров и кладовщиков малого производства
+        </p>
+        <p>Не заменяет 1С — закрывает учёт прямо в цеху, где большие системы не доходят. Работает полностью офлайн, данные только на устройстве.</p>
+        <ul style="color:var(--muted);font-size:.9rem;margin:10px 0 14px;padding-left:18px">
+          <li>Справочники сырья, продуктов и рецептур</li>
+          <li>Открытие/закрытие смен по графику</li>
+          <li>Автосписание сырья по рецепту при вводе выработки</li>
+          <li>Передача остатков между сменами через файл (без интернета)</li>
+          <li>Журналы движения с экспортом в Excel</li>
+          <li>Расчёт потребности для заказа со склада</li>
+          <li>Выгрузка истории за период (отпуск, больничный)</li>
+        </ul>
+        <div class="chips">
+          <span class="chip">Kotlin</span><span class="chip">Compose</span>
+          <span class="chip">Room</span><span class="chip">MPAndroidChart</span>
+          <span class="chip" style="background:rgba(46,230,255,.15);border-color:rgba(46,230,255,.4);color:#c4f1ff">🤝 с ИИ</span>
+        </div>
+        <div class="acts">
+          <a class="mini" href="#">⬇️ APK</a>
+          <a class="mini" href="#">📖 Инструкция</a>
+        </div>
+      </article>
+
+      <!-- Контроль сушилки -->
+      <article class="card reveal">
+        <div class="ribbon">RELEASED</div>
+        <div class="ico">🔥</div>
+        <div class="tag">control · charts</div>
+        <h3>Контроль сушилки</h3>
+        <p style="color:var(--cyan);font-size:.85rem;margin-bottom:10px;font-family:'JetBrains Mono',monospace">
+          мониторинг процесса сушки в реальном времени
+        </p>
+        <p>Графики температур, отчёты по сменам, PDF-экспорт. Сделано под реальный цех — оператору видно всё, что нужно, без лишнего.</p>
+        <div class="chips">
+          <span class="chip">Compose</span><span class="chip">MPAndroidChart</span>
+          <span class="chip">Room</span>
+          <span class="chip" style="background:rgba(46,230,255,.15);border-color:rgba(46,230,255,.4);color:#c4f1ff">🤝 с ИИ</span>
+        </div>
+        <div class="acts">
+          <a class="mini" href="#">⬇️ APK</a>
+          <a class="mini" href="#">📊 Отчёты</a>
+        </div>
+      </article>
+
+      <!-- Мелофон -->
+      <article class="card reveal">
+        <div class="ribbon">BETA</div>
+        <div class="ico">🎙️</div>
+        <div class="tag">voice · translate</div>
+        <h3>Мелофон</h3>
+        <p style="color:var(--cyan);font-size:.85rem;margin-bottom:10px;font-family:'JetBrains Mono',monospace">
+          озвучка и перевод текстов
+        </p>
+        <p>Текст → голос на нужном языке. Быстро, с вайбом, без лишних кликов. Доделываем прямо сейчас.</p>
+        <div class="chips">
+          <span class="chip">Kotlin</span><span class="chip">Compose</span>
+          <span class="chip">TTS / Translate API</span>
+          <span class="chip" style="background:rgba(46,230,255,.15);border-color:rgba(46,230,255,.4);color:#c4f1ff">🤝 с ИИ</span>
+        </div>
+        <div class="acts">
+          <a class="mini soon" href="#">🚧 В работе</a>
+          <a class="mini" href="#">✍️ Фидбек</a>
+        </div>
+      </article>
+
+      <!-- LanTask -->
+      <article class="card reveal">
+        <div class="ribbon">NEW</div>
+        <div class="ico">💬</div>
+        <div class="tag">local network · P2P</div>
+        <h3>LanTask</h3>
+        <p style="color:var(--cyan);font-size:.85rem;margin-bottom:10px;font-family:'JetBrains Mono',monospace">
+          рабочий чат для цеха и смены
+        </p>
+        <p>Ставим задачи внутри локальной сети без внешнего сервера: делегирование, фото-подтверждения, справочники должностей и отчёты по сменам.</p>
+        <div class="chips">
+          <span class="chip">P2P</span><span class="chip">Compose</span>
+          <span class="chip">Room</span>
+          <span class="chip" style="background:rgba(46,230,255,.15);border-color:rgba(46,230,255,.4);color:#c4f1ff">🤝 с ИИ</span>
+        </div>
+        <div class="acts">
+          <a class="mini soon" href="#">🚧 Доделываем</a>
+          <a class="mini" href="#">✍️ Фидбек</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="sec" id="about">
+    <div class="sec-head reveal">
+      <div class="kicker">// behind the stove</div>
+      <h2>👨‍🍳 За кулисами</h2>
+    </div>
+    <div class="about">
+      <div class="reveal">
+        <p>Я <strong>не «очередной программист»</strong>. Днём — оператор производственной линии, изнутри знаю, как устроены процессы, склад, сушка и смены. Вечером — <strong>вайбкодер-шеф</strong>: беру ИИ за руку и собираю приложения, которые закрывают реальные боли.</p>
+        <p>Мой подход: <strong>меньше бюрократии, больше готового продукта</strong>. Если задача бесит на работе — значит, из неё получится блюдо. 🍳</p>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><div class="n">4+</div><div class="l">приложения</div></div>
+        <div class="stat"><div class="n">100%</div><div class="l">вайб</div></div>
+        <div class="stat"><div class="n">0</div><div class="l">воды</div></div>
+        <div class="stat"><div class="n">∞</div><div class="l">идей</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-logo">VIBE CODER CHEF</div>
+    <p style="color:var(--muted);margin-top:8px">Заходи на кухню — там всегда горячо 🔥</p>
+    <div class="socials">
+      <a href="#" title="TikTok" target="_blank">🎵</a>
+      <a href="#" title="Telegram" target="_blank">✈️</a>
+      <a href="#" title="GitHub" target="_blank">🐙</a>
+      <a href="mailto:you@mail.ru" title="Почта">📧</a>
+    </div>
+    <div class="copy">© <span id="y"></span> Vibe Coder Chef · готовлено вручную и на вайбе</div>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+  document.getElementById('y').textContent = new Date().getFullYear();
+  const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
